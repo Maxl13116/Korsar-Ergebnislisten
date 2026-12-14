@@ -30,11 +30,12 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Jahresrangliste und sichtbare Update-Schaltfläche vorbereiten
+      - name: Jahresrangliste, Update-Funktion und Oberfläche vorbereiten
         shell: pwsh
         run: |
           python patches/ranking_font10_v321.py
           python patches/v322_update_ui.py
+          python patches/v323_frontend.py
       - name: Abhaengigkeiten installieren
         shell: pwsh
         run: |
@@ -77,16 +78,16 @@ jobs:
           $iscc = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
           if (-not (Test-Path $iscc)) { $iscc = 'C:\Program Files\Inno Setup 6\ISCC.exe' }
           if (-not (Test-Path $iscc)) { throw 'Inno Setup fehlt' }
-          & $iscc '/DAppVersion=3.2.2' 'packaging/korsar.iss'
+          & $iscc '/DAppVersion=3.2.3' 'packaging/korsar.iss'
           if ($LASTEXITCODE -ne 0) { throw 'Installer fehlgeschlagen' }
-          $exe = 'release/Korsar-Ergebnislisten-Setup-3.2.2.exe'
+          $exe = 'release/Korsar-Ergebnislisten-Setup-3.2.3.exe'
           if (-not (Test-Path $exe)) { throw 'Installer-EXE fehlt' }
           $hash=(Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant()
           Set-Content -Path "$exe.sha256" -Value "$hash  $(Split-Path $exe -Leaf)" -Encoding ascii
       - name: Installationsdatei auf Windows testen
         shell: pwsh
         run: |
-          $installer = 'release/Korsar-Ergebnislisten-Setup-3.2.2.exe'
+          $installer = 'release/Korsar-Ergebnislisten-Setup-3.2.3.exe'
           $folder = Join-Path $env:RUNNER_TEMP 'KorsarSmokeInstall'
           $setup = Start-Process -FilePath $installer -Wait -PassThru -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=$folder")
           if ($setup.ExitCode -ne 0) { throw "Installer exit: $($setup.ExitCode)" }
@@ -97,18 +98,25 @@ jobs:
       - name: Installer bereitstellen
         uses: actions/upload-artifact@v4
         with:
-          name: Korsar-Ergebnislisten-Setup-3.2.2
+          name: Korsar-Ergebnislisten-Setup-3.2.3
           path: |
-            release/Korsar-Ergebnislisten-Setup-3.2.2.exe
-            release/Korsar-Ergebnislisten-Setup-3.2.2.exe.sha256
+            release/Korsar-Ergebnislisten-Setup-3.2.3.exe
+            release/Korsar-Ergebnislisten-Setup-3.2.3.exe.sha256
           if-no-files-found: error
       - name: Version als Release publizieren
         if: success()
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.2.2
-          name: Korsar Ergebnislisten 3.2.2
+          tag_name: v3.2.3
+          name: Korsar Ergebnislisten 3.2.3
+          body: |
+            **Korsar Ergebnislisten 3.2.3**
+            - Überarbeitete, zurückhaltende Windows-Oberfläche mit klar gegliederten Aktionen.
+            - Update-Knopf gut sichtbar im Einstellungsbereich; private Releases werden im Browser geöffnet.
+            - Jahresrangliste mit 10-pt-Schrift und anklickbarem Website-Link.
+            - PDF-Parser, Excel-Regattenexport und OCR-Funktionen gegenüber 3.2.0 unverändert.
+            - Installer und installierte Anwendung per Windows-Selbsttest geprüft.
           make_latest: true
           files: |
-            release/Korsar-Ergebnislisten-Setup-3.2.2.exe
-            release/Korsar-Ergebnislisten-Setup-3.2.2.exe.sha256
+            release/Korsar-Ergebnislisten-Setup-3.2.3.exe
+            release/Korsar-Ergebnislisten-Setup-3.2.3.exe.sha256
