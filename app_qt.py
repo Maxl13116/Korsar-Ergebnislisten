@@ -16,13 +16,13 @@ from datetime import datetime
 from pathlib import Path
 
 from PySide6.QtCore import QEvent, QTimer, Qt, QUrl, QSize, Signal
-from PySide6.QtGui import QDesktopServices, QFont, QIcon, QPixmap, QTextCursor
+from PySide6.QtGui import QDesktopServices, QFont, QIcon, QPixmap, QTextCursor, QPainter, QColor
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QDialog, QFileDialog, QFrame, QGridLayout,
     QHBoxLayout, QLabel, QLineEdit, QMainWindow, QMessageBox, QPlainTextEdit,
     QProgressBar, QPushButton, QScrollArea, QSizePolicy, QSpinBox,
     QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
-    QHeaderView, QAbstractItemView,
+    QHeaderView, QAbstractItemView, QAbstractSpinBox,
 )
 
 import app as backend
@@ -75,7 +75,20 @@ QLineEdit, QSpinBox { background: #ffffff; border: 1px solid #cfdce3; border-rad
                       padding: 9px 10px; selection-background-color: #a9d8e6; }
 QLineEdit:focus, QSpinBox:focus { border: 1px solid #5f9bb2; }
 QCheckBox { spacing: 9px; color: #415d70; }
-QCheckBox::indicator { width: 16px; height: 16px; }
+QPushButton#FolderButton { background: #e6f4f8; color: #21576f; border: 1px solid #8cb7c9; font-weight: 700; }
+QPushButton#FolderButton:hover { background: #d3ecf4; border-color: #5b96b1; }
+QPushButton#StepButton { background: #eff5f8; color: #24485e; border: 1px solid #bed3de; border-radius: 7px; padding: 0px; font-size: 13pt; font-weight: 700; }
+QPushButton#StepButton:hover { background: #d9eaf1; border-color: #73a4bb; }
+QDialog, QMessageBox, QFileDialog, QInputDialog { background: #ffffff; color: #213747; }
+QDialog QLabel, QMessageBox QLabel, QFileDialog QLabel, QInputDialog QLabel { background: transparent; color: #213747; font-size: 10pt; }
+QDialog QCheckBox, QMessageBox QCheckBox { color: #304d60; }
+QDialog QLineEdit, QFileDialog QLineEdit, QInputDialog QLineEdit, QDialog QComboBox, QDialog QSpinBox { background: #ffffff; color: #213747; border: 1px solid #bdceda; padding: 6px; }
+QDialog QListView, QDialog QTreeView, QFileDialog QListView, QFileDialog QTreeView { background: #ffffff; color: #213747; alternate-background-color: #f3f7fa; selection-background-color: #d7ecf4; border: 1px solid #cbd9e1; }
+QDialog QTableWidget { color: #213747; background: #ffffff; }
+QDialog QHeaderView::section { color: #324c5e; background: #ebf2f6; }
+QMessageBox QPushButton, QDialogButtonBox QPushButton { min-width: 90px; min-height: 28px; background: #f0f7fa; color: #28485e; border: 1px solid #b9d1de; }
+QMessageBox QPushButton:hover, QDialogButtonBox QPushButton:hover { background: #dceef5; }
+QToolTip { color: #213747; background: #f8fcff; border: 1px solid #b8d2df; padding: 4px; }
 QPlainTextEdit { background: #fbfcfd; border: 1px solid #e2e8ec; border-radius: 8px;
                  color: #2a4555; padding: 8px; selection-background-color: #bcdce6;
                  font-family: "Consolas", "Cascadia Mono", monospace; font-size: 9pt; }
@@ -92,6 +105,53 @@ QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0px; }
 """
 
 
+DARK_STYLESHEET = STYLESHEET + r"""
+QMainWindow, QWidget#Root, QDialog { background: #18212b; }
+QWidget { color: #e3eaf0; }
+QLabel#BrandTitle, QLabel#SectionTitle { color: #f0f4f7; }
+QLabel#BrandSub, QLabel#SectionNote, QLabel#Hint, QLabel#Version { color: #a4b7c5; }
+QLabel#Overline { color: #78b9c9; }
+QLabel#SmallLabel { color: #c1d2dd; }
+QLabel#StateReady { color: #63c8a9; }
+QLabel#StateWorking { color: #7dd0ed; }
+QLabel#StateError { color: #f0a08e; }
+QFrame#Topbar { background: #202c37; border-bottom: 1px solid #344450; }
+QFrame#Panel, QFrame#LogPanel { background: #202d38; border: 1px solid #364956; }
+QPushButton { background: #293b48; color: #ecf4f7; border: 1px solid #476070; }
+QPushButton:hover { background: #344c5b; border-color: #6b9cad; }
+QPushButton:pressed { background: #223b48; }
+QPushButton:disabled { background: #25313a; color: #8ca0ac; border-color: #364653; }
+QPushButton#OutlineButton { background: #293c49; color: #dcebf2; border-color: #507488; }
+QPushButton#FolderButton { background: #28485a; color: #f1f8fb; border: 1px solid #588ba5; font-weight: 700; }
+QPushButton#FolderButton:hover { background: #355b70; border-color: #7fbad3; }
+QPushButton#StepButton { background: #304858; color: #eaf5fa; border: 1px solid #5b7f91; font-weight: 700; font-size: 13pt; padding: 0px; }
+QPushButton#StepButton:hover { background: #3a6176; }
+QPushButton#PrimaryAction { background: #176f87; color: #ffffff; border: 1px solid #348ba2; }
+QPushButton#PrimaryAction:hover { background: #1c809a; }
+QPushButton#Action { background: #293b48; color: #e0edf3; border: 1px solid #3e5868; }
+QPushButton#Action:hover { background: #355064; border-color: #7daac0; }
+QLineEdit, QSpinBox { background: #1b2832; color: #ecf3f6; border: 1px solid #536e7c; selection-background-color: #2f7288; }
+QLineEdit:focus, QSpinBox:focus { border: 1px solid #77bacd; }
+QCheckBox { color: #d6e5ec; }
+QPlainTextEdit { background: #17222c; color: #cfdfec; border: 1px solid #3b5362; selection-background-color: #2b6278; }
+QProgressBar { background: #344653; }
+QProgressBar::chunk { background: #3598af; }
+QTableWidget { background: #1d2a35; alternate-background-color: #243543; color: #e0edf3; border: 1px solid #455b69; gridline-color: #374b5b; selection-background-color: #315d72; }
+QHeaderView::section { background: #2a3c49; color: #deedf3; border-bottom: 1px solid #435b69; }
+QScrollBar:vertical { background: #253641; }
+QScrollBar::handle:vertical { background: #526d7e; }
+QDialog, QMessageBox, QFileDialog, QInputDialog { background: #202d38; color: #e7eff5; }
+QDialog QLabel, QMessageBox QLabel, QFileDialog QLabel, QInputDialog QLabel { background: transparent; color: #e7eff5; font-size: 10pt; }
+QDialog QCheckBox, QMessageBox QCheckBox { color: #dcebf2; }
+QDialog QLineEdit, QFileDialog QLineEdit, QInputDialog QLineEdit, QDialog QComboBox, QDialog QSpinBox { background: #162631; color: #eaf3f8; border: 1px solid #618295; padding: 6px; }
+QDialog QListView, QDialog QTreeView, QFileDialog QListView, QFileDialog QTreeView { background: #172833; color: #e7eff5; alternate-background-color: #203543; selection-background-color: #325e74; border: 1px solid #496273; }
+QDialog QTableWidget { color: #e7eff5; background: #172833; }
+QDialog QHeaderView::section { color: #e7eff5; background: #2b4351; }
+QMessageBox QPushButton, QDialogButtonBox QPushButton { min-width: 90px; min-height: 28px; background: #304858; color: #eaf5fa; border: 1px solid #5b7f91; }
+QMessageBox QPushButton:hover, QDialogButtonBox QPushButton:hover { background: #3d6579; }
+QToolTip { color: #ecf4f7; background: #29404e; border: 1px solid #527284; padding: 4px; }
+"""
+
 def label(text: str, kind='Hint') -> QLabel:
     widget=QLabel(text)
     widget.setObjectName(kind)
@@ -107,6 +167,28 @@ def panel(parent: QWidget | None = None, name='Panel') -> QFrame:
 
 def open_path(path: Path) -> bool:
     return QDesktopServices.openUrl(QUrl.fromLocalFile(str(path.resolve())))
+
+
+class ToggleSwitch(QPushButton):
+    """High-contrast keyboard-accessible on/off switch."""
+    def __init__(self, accessible_name='', parent=None):
+        super().__init__(parent)
+        self.setCheckable(True)
+        self.setFixedSize(55,30)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setAccessibleName(accessible_name)
+        self.setToolTip(accessible_name)
+
+    def paintEvent(self, event):
+        painter=QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        on=self.isChecked()
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor('#267f98' if on else '#879aa7'))
+        painter.drawRoundedRect(2,3,51,24,12,12)
+        painter.setBrush(QColor('#ffffff'))
+        painter.drawEllipse(29 if on else 5,6,18,18)
+        painter.end()
 
 
 class ReviewDialog(QDialog):
@@ -259,19 +341,44 @@ class KorsarWindow(QMainWindow):
         settings_layout.addWidget(label('Einstellungen','SectionTitle'))
         settings_layout.addSpacing(8)
         settings_layout.addWidget(label('Saison','SmallLabel'))
+        year_row=QHBoxLayout();year_row.setSpacing(7)
         self.year=QSpinBox();self.year.setRange(2010,2100);self.year.setValue(datetime.now().year)
-        self.year.setFixedWidth(116);settings_layout.addWidget(self.year)
+        self.year.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
+        self.year.setFixedWidth(82);self.year.setFixedHeight(39);year_row.addWidget(self.year)
+        self.year_minus=QPushButton('−');self.year_minus.setObjectName('StepButton')
+        self.year_minus.setAccessibleName('Saison um eins verringern')
+        self.year_minus.setFixedSize(37,39);self.year_minus.clicked.connect(self.year.stepDown)
+        year_row.addWidget(self.year_minus)
+        self.year_plus=QPushButton('+');self.year_plus.setObjectName('StepButton')
+        self.year_plus.setAccessibleName('Saison um eins erhöhen')
+        self.year_plus.setFixedSize(37,39);self.year_plus.clicked.connect(self.year.stepUp)
+        year_row.addWidget(self.year_plus);year_row.addStretch(1);settings_layout.addLayout(year_row)
         settings_layout.addSpacing(9)
         settings_layout.addWidget(label('Ausgabeordner','SmallLabel'))
         self.folder=QLineEdit(str(settings.get('folder') or backend.DEFAULT_DEST));self.folder.setToolTip('Ausgabeordner für Excel-Dateien und Verarbeitungsprotokolle')
         settings_layout.addWidget(self.folder)
-        choose=QPushButton('Ordner wählen …');choose.setObjectName('OutlineButton')
+        choose=QPushButton('Ordner auswählen …');choose.setObjectName('FolderButton')
+        choose.setMinimumHeight(40);choose.setCursor(Qt.CursorShape.PointingHandCursor)
         choose.clicked.connect(self.choose_folder)
         settings_layout.addWidget(choose)
         settings_layout.addSpacing(9)
-        self.browser=QCheckBox('Browser beim Abruf anzeigen')
-        self.browser.setChecked(bool(settings.get('show_browser',True)))
-        settings_layout.addWidget(self.browser)
+        browse_row=QHBoxLayout();browse_row.setSpacing(8)
+        browse_row.addWidget(label('Browser beim Abruf anzeigen','SmallLabel'))
+        browse_row.addStretch(1)
+        self.browser=ToggleSwitch('Browser beim Abruf anzeigen')
+        self.browser.setChecked(bool(settings.get('show_browser',False)))
+        self.browser.toggled.connect(lambda _:self.save_settings())
+        browse_row.addWidget(self.browser);settings_layout.addLayout(browse_row)
+        settings_layout.addWidget(label('Ausgeschaltet läuft der Abruf unsichtbar, ohne Browserfenster.','Hint'))
+        settings_layout.addSpacing(15)
+        dark_row=QHBoxLayout();dark_row.setSpacing(8)
+        dark_row.addWidget(label('Dark Mode','SmallLabel'))
+        dark_row.addStretch(1)
+        self.dark_switch=ToggleSwitch('Dark Mode ein- oder ausschalten')
+        self.dark_switch.setChecked(bool(settings.get('dark_mode',False)))
+        self.dark_switch.toggled.connect(self.apply_theme)
+        dark_row.addWidget(self.dark_switch);settings_layout.addLayout(dark_row)
+        self.apply_theme(self.dark_switch.isChecked(),persist=False)
         settings_layout.addStretch(1)
         columns.addWidget(right,3)
         container.addLayout(columns,5)
@@ -300,6 +407,11 @@ class KorsarWindow(QMainWindow):
         container.addLayout(footer)
         body.addWidget(content,1)
 
+    def apply_theme(self,dark:bool,persist=True):
+        app=QApplication.instance()
+        if app is not None: app.setStyleSheet(DARK_STYLESHEET if dark else STYLESHEET)
+        if persist:self.save_settings()
+
     def log(self,message):
         self.console.appendPlainText(f'[{datetime.now():%H:%M:%S}] {message}')
         self.console.moveCursor(QTextCursor.MoveOperation.End)
@@ -308,7 +420,7 @@ class KorsarWindow(QMainWindow):
         try:
             backend.CONFIG_PATH.parent.mkdir(parents=True,exist_ok=True)
             target=backend.CONFIG_PATH.with_suffix('.tmp')
-            target.write_text(json.dumps({'folder':self.folder.text(), 'show_browser':self.browser.isChecked()},ensure_ascii=False,indent=2),encoding='utf-8')
+            target.write_text(json.dumps({'folder':self.folder.text(), 'show_browser':self.browser.isChecked(), 'dark_mode':self.dark_switch.isChecked()},ensure_ascii=False,indent=2),encoding='utf-8')
             target.replace(backend.CONFIG_PATH)
         except OSError:pass
 
@@ -446,6 +558,10 @@ def ui_self_test():
     assert window.year.value()>=2026
     assert window.folder.text()
     assert 'Korsar' in window.windowTitle()
+    assert window.dark_switch.isCheckable() and window.browser.isCheckable()
+    assert window.year.buttonSymbols()==QAbstractSpinBox.ButtonSymbols.NoButtons
+    assert window.year_plus.text()=='+' and window.year_minus.text()=='−'
+    assert 'QMessageBox QLabel' in STYLESHEET and 'QMessageBox QLabel' in DARK_STYLESHEET
     window.log('Selbsttest der Oberfläche OK')
     window.close()
     print('Korsar Qt-UI: vier Aktionen, Einstellungen, Protokoll und Update-Knopf OK')
