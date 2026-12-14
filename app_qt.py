@@ -18,7 +18,7 @@ from pathlib import Path
 from PySide6.QtCore import QEvent, QTimer, Qt, QUrl, QSize, Signal
 from PySide6.QtGui import QDesktopServices, QFont, QIcon, QPixmap, QTextCursor, QPainter, QColor
 from PySide6.QtWidgets import (
-    QApplication, QCheckBox, QDialog, QFileDialog, QFrame, QGridLayout,
+    QApplication, QCheckBox, QDialog, QFileDialog, QFrame, QGridLayout, QLayout,
     QHBoxLayout, QLabel, QLineEdit, QMainWindow, QMessageBox, QPlainTextEdit,
     QProgressBar, QPushButton, QScrollArea, QSizePolicy, QSpinBox,
     QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
@@ -37,6 +37,7 @@ APP_TITLE = 'Korsar Ergebnislisten'
 ACCENT = '#236d83'
 STYLESHEET = r"""
 QMainWindow, QWidget#Root { background: #f5f7fa; }
+QScrollArea#SettingsScroll, QWidget#SettingsBody { background: transparent; border: 0px; }
 QWidget { font-family: "Segoe UI", "Arial"; font-size: 10pt; color: #233848; }
 QLabel#BrandTitle { font-size: 18pt; font-weight: 700; color: #192f42; }
 QLabel#BrandSub { font-size: 9pt; color: #748592; }
@@ -335,8 +336,25 @@ class KorsarWindow(QMainWindow):
         work.addStretch(1)
         columns.addWidget(left,5)
 
+        # The settings need more height than the export card when the main window
+        # is not maximised. Keep their true size and scroll INSIDE the card rather
+        # than asking Qt to squeeze labels into other controls' rectangles.
         right=panel();right.setMinimumWidth(296)
-        settings_layout=QVBoxLayout(right);settings_layout.setContentsMargins(23,20,23,20);settings_layout.setSpacing(11)
+        right_outer=QVBoxLayout(right)
+        right_outer.setContentsMargins(0,0,0,0);right_outer.setSpacing(0)
+        self.settings_scroll=QScrollArea(right)
+        self.settings_scroll.setObjectName('SettingsScroll')
+        self.settings_scroll.setFrameShape(QFrame.Shape.NoFrame)
+        self.settings_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.settings_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+        self.settings_scroll.setWidgetResizable(True)
+        self.settings_body=QWidget()
+        self.settings_body.setObjectName('SettingsBody')
+        settings_layout=QVBoxLayout(self.settings_body)
+        settings_layout.setContentsMargins(23,20,23,20);settings_layout.setSpacing(11)
+        settings_layout.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
+        self.settings_scroll.setWidget(self.settings_body)
+        right_outer.addWidget(self.settings_scroll)
         settings_layout.addWidget(label('ARBEITSBEREICH','Overline'))
         settings_layout.addWidget(label('Einstellungen','SectionTitle'))
         settings_layout.addSpacing(8)
@@ -360,6 +378,7 @@ class KorsarWindow(QMainWindow):
         choose=QPushButton('Ordner auswählen …');choose.setObjectName('FolderButton')
         choose.setMinimumHeight(40);choose.setCursor(Qt.CursorShape.PointingHandCursor)
         choose.clicked.connect(self.choose_folder)
+        self.folder_choose=choose
         settings_layout.addWidget(choose)
         settings_layout.addSpacing(9)
         browse_row=QHBoxLayout();browse_row.setSpacing(8)
@@ -380,6 +399,9 @@ class KorsarWindow(QMainWindow):
         dark_row.addWidget(self.dark_switch);settings_layout.addLayout(dark_row)
         self.apply_theme(self.dark_switch.isChecked(),persist=False)
         settings_layout.addStretch(1)
+        # Preserve readable separation at all supported screen heights, including
+        # Windows display scaling 125-150%. QScrollArea exposes the overflow.
+        self.settings_body.setMinimumHeight(max(490,settings_layout.sizeHint().height()))
         columns.addWidget(right,3)
         container.addLayout(columns,5)
 
