@@ -37,7 +37,7 @@ jobs:
           python patches/ranking_font10_v321.py
           python patches/v322_update_ui.py
           python patches/v323_frontend.py
-          python -c "from pathlib import Path; Path('version.py').write_text(\"VERSION='3.2.4'\\n\", encoding='utf-8'); p=Path('tests/test_v322_updater.py'); s=p.read_text(encoding='utf-8'); p.write_text(s.replace('self.assertEqual(VERSION, \"3.2.4\")', 'self.assertEqual(VERSION, \"3.2.4\")'), encoding='utf-8')"
+          python patches/v324_finalize.py
       - name: Abhaengigkeiten installieren
         shell: pwsh
         run: |
