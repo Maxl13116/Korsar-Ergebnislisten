@@ -5,6 +5,7 @@ on:
     paths:
       - 'Korsar_Ergebnislisten_Windows_3_2_0_GitHub_Projekt.zip'
       - 'patches/**'
+      - 'tests/**'
       - 'app_qt.py'
       - '.github/workflows/windows-installer.yml'
   workflow_dispatch:
@@ -38,6 +39,7 @@ jobs:
           python patches/v322_update_ui.py
           python patches/v323_frontend.py
           python patches/v324_finalize.py
+          python patches/v325_ranking_separator.py
       - name: Abhaengigkeiten installieren
         shell: pwsh
         run: |
@@ -81,16 +83,16 @@ jobs:
           $iscc = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
           if (-not (Test-Path $iscc)) { $iscc = 'C:\Program Files\Inno Setup 6\ISCC.exe' }
           if (-not (Test-Path $iscc)) { throw 'Inno Setup fehlt' }
-          & $iscc '/DAppVersion=3.2.4' 'packaging/korsar.iss'
+          & $iscc '/DAppVersion=3.2.5' 'packaging/korsar.iss'
           if ($LASTEXITCODE -ne 0) { throw 'Installer fehlgeschlagen' }
-          $exe = 'release/Korsar-Ergebnislisten-Setup-3.2.4.exe'
+          $exe = 'release/Korsar-Ergebnislisten-Setup-3.2.5.exe'
           if (-not (Test-Path $exe)) { throw 'Installer-EXE fehlt' }
           $hash=(Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant()
           Set-Content -Path "$exe.sha256" -Value "$hash  $(Split-Path $exe -Leaf)" -Encoding ascii
       - name: Installationsdatei auf Windows testen
         shell: pwsh
         run: |
-          $installer = 'release/Korsar-Ergebnislisten-Setup-3.2.4.exe'
+          $installer = 'release/Korsar-Ergebnislisten-Setup-3.2.5.exe'
           $folder = Join-Path $env:RUNNER_TEMP 'KorsarSmokeInstall'
           $setup = Start-Process -FilePath $installer -Wait -PassThru -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=$folder")
           if ($setup.ExitCode -ne 0) { throw "Installer exit: $($setup.ExitCode)" }
@@ -101,27 +103,30 @@ jobs:
       - name: Installer bereitstellen
         uses: actions/upload-artifact@v4
         with:
-          name: Korsar-Ergebnislisten-Setup-3.2.4
+          name: Korsar-Ergebnislisten-Setup-3.2.5
           path: |
-            release/Korsar-Ergebnislisten-Setup-3.2.4.exe
-            release/Korsar-Ergebnislisten-Setup-3.2.4.exe.sha256
+            release/Korsar-Ergebnislisten-Setup-3.2.5.exe
+            release/Korsar-Ergebnislisten-Setup-3.2.5.exe.sha256
           if-no-files-found: error
       - name: Version als Release publizieren
         if: success()
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.2.4
-          name: Korsar Ergebnislisten 3.2.4
+          tag_name: v3.2.5
+          name: Korsar Ergebnislisten 3.2.5
           body: |
-            **Korsar Ergebnislisten 3.2.4**
+            **Korsar Ergebnislisten 3.2.5**
             - Komplett neue Desktop-Oberfläche auf Qt/PySide6 – keine bloße Tkinter-Farbänderung.
             - Ruhiges modernes Windows-Design mit separaten Bereichen für Exporte, Einstellungen und Aktivität.
             - Die vier bisherigen Exportaktionen und die prüfpflichtige OCR-Korrekturansicht bleiben erhalten.
             - Update-Knopf dauerhaft in der oberen Leiste; bei privatem Repository öffnet er GitHub-Releases.
             - Jahresrangliste mit 10-pt-Schrift und Website-Link.
+            - Kopfzeile jetzt 'Vorschoter' statt 'Mitsegler'.
+            - Durchgehende rote Trennlinie oberhalb der ersten Tabellenzeile, in der 'Gew.' (gewertete Läufe) 8 oder weniger beträgt.
+            - Zahl der gewerteten Läufe wird direkt aus der Jahresrangliste der Website gelesen; die Regatta-Excel-Listen bleiben unverändert.
             - PDF-Erkennung, Regatta-Excel-Export und Website-Scraping bleiben fachlich unverändert.
             - CI prüft die Qt-Oberfläche, die Windows-EXE und die installierte Anwendung.
           make_latest: true
           files: |
-            release/Korsar-Ergebnislisten-Setup-3.2.4.exe
-            release/Korsar-Ergebnislisten-Setup-3.2.4.exe.sha256
+            release/Korsar-Ergebnislisten-Setup-3.2.5.exe
+            release/Korsar-Ergebnislisten-Setup-3.2.5.exe.sha256
