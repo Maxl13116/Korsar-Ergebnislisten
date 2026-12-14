@@ -432,7 +432,7 @@ class KorsarWindow(QMainWindow):
         self.save_settings();event.accept()
 
     def choose_folder(self):
-        path=QFileDialog.getExistingDirectory(self,'Ausgabeordner wählen',str(Path(self.folder.text()).expanduser()))
+        path=QFileDialog.getExistingDirectory(self,'Ausgabeordner wählen',str(Path(self.folder.text()).expanduser()),QFileDialog.Option.DontUseNativeDialog)
         if path:self.folder.setText(path);self.save_settings()
 
     def open_folder(self):
@@ -443,10 +443,10 @@ class KorsarWindow(QMainWindow):
     def remote(self):self.start('website')
     def ranking_only(self):self.start('ranking')
     def local_pdf(self):
-        paths,_=QFileDialog.getOpenFileNames(self,'Ergebnis-PDFs auswählen','','PDF (*.pdf)')
+        paths,_=QFileDialog.getOpenFileNames(self,'Ergebnis-PDFs auswählen','','PDF (*.pdf)',options=QFileDialog.Option.DontUseNativeDialog)
         if paths:self.start('pdf',paths)
     def local_image(self):
-        paths,_=QFileDialog.getOpenFileNames(self,'Screenshots / Bilder auswählen','','Bilder (*.png *.jpg *.jpeg *.tif *.tiff *.bmp)')
+        paths,_=QFileDialog.getOpenFileNames(self,'Screenshots / Bilder auswählen','','Bilder (*.png *.jpg *.jpeg *.tif *.tiff *.bmp)',options=QFileDialog.Option.DontUseNativeDialog)
         if paths:self.start('image',paths)
 
     def set_busy(self, busy:bool):
