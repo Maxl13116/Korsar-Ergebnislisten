@@ -2,6 +2,8 @@ name: Korsar Windows Installer bauen
 on:
   push:
     branches: [main]
+    paths:
+      - 'Korsar_Ergebnislisten_Windows_3_2_0_GitHub_Projekt.zip'
   workflow_dispatch:
 permissions:
   contents: write
