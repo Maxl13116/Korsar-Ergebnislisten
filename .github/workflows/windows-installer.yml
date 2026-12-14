@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'Korsar_Ergebnislisten_Windows_3_2_0_GitHub_Projekt.zip'
+      - 'patches/**'
+      - '.github/workflows/windows-installer.yml'
   workflow_dispatch:
 permissions:
   contents: write
@@ -28,6 +30,10 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Ranglisten-Schrift auf 10 pt setzen
+        shell: pwsh
+        run: |
+          python patches/ranking_font10_v321.py
       - name: Abhaengigkeiten installieren
         shell: pwsh
         run: |
@@ -40,6 +46,7 @@ jobs:
           python -m compileall -q .
           python -m unittest discover -s tests -v
           python app.py --self-test
+          python patches/ranking_font10_v321.py --verify
       - name: OCR und Installer-Compiler
         shell: pwsh
         run: |
@@ -69,21 +76,21 @@ jobs:
           $iscc = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
           if (-not (Test-Path $iscc)) { $iscc = 'C:\Program Files\Inno Setup 6\ISCC.exe' }
           if (-not (Test-Path $iscc)) { throw 'Inno Setup fehlt' }
-          & $iscc '/DAppVersion=3.2.0' 'packaging/korsar.iss'
+          & $iscc '/DAppVersion=3.2.1' 'packaging/korsar.iss'
           if ($LASTEXITCODE -ne 0) { throw 'Installer fehlgeschlagen' }
-          $exe = 'release/Korsar-Ergebnislisten-Setup-3.2.0.exe'
+          $exe = 'release/Korsar-Ergebnislisten-Setup-3.2.1.exe'
           if (-not (Test-Path $exe)) { throw 'Installer-EXE fehlt' }
       - name: Installer bereitstellen
         uses: actions/upload-artifact@v4
         with:
-          name: Korsar-Ergebnislisten-Setup-3.2.0
-          path: release/Korsar-Ergebnislisten-Setup-3.2.0.exe
+          name: Korsar-Ergebnislisten-Setup-3.2.1
+          path: release/Korsar-Ergebnislisten-Setup-3.2.1.exe
           if-no-files-found: error
       - name: Version als Release publizieren
         if: success()
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.2.0
-          name: Korsar Ergebnislisten 3.2.0
+          tag_name: v3.2.1
+          name: Korsar Ergebnislisten 3.2.1
           make_latest: true
-          files: release/Korsar-Ergebnislisten-Setup-3.2.0.exe
+          files: release/Korsar-Ergebnislisten-Setup-3.2.1.exe
