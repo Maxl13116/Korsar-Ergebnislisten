@@ -1,30 +1,24 @@
-# Korsar Ergebnislisten – Windows-Anwendung
+# Korsar-Ergebnislisten
 
-Aus dem Korsar-A5-Ergebnislisten-Automaten wird ein installierbares Windows-Programm.
+Windows-Programm für druckfertige Korsar-Regattaergebnisse und Jahresranglisten als DIN-A5-Excel-Dateien.
 
-## Status
+## Download und Installation
 
-Die GitHub-Actions-Automatisierung für **Korsar-Ergebnislisten-Setup-3.2.0.exe** ist eingerichtet. Der vollständige Quellcode wird aus dem vorbereiteten Projektpaket eingebunden. **Solange das Projektpaket noch nicht im Repository liegt, gibt es keinen Installer.**
+**[Aktuelles Windows-Setup herunterladen](https://github.com/Maxl13116/Korsar-Ergebnislisten/releases/latest)**
 
-## Einmaliges Projektpaket hochladen
+Unter **Assets** die Datei `Korsar-Ergebnislisten-Setup-<Version>.exe` herunterladen und ausführen. Für Download und Update-Prüfung ist kein GitHub-Konto nötig. Ein vorhandenes Programm kannst du mit dem neueren Setup aktualisieren.
 
-1. Lade das vorbereitete Projekt-ZIP aus dem ChatGPT-Projekt herunter.
-2. Öffne [Datei hochladen](https://github.com/Maxl13116/Korsar-Ergebnislisten/upload/main).
-3. Ziehe die Datei **Korsar_Ergebnislisten_Windows_3_2_0_GitHub_Projekt.zip** in die Seite (nicht vorher entpacken).
-4. Klicke unten auf **Commit changes**.
+## Was das Programm kann
 
-Der Upload startet den [Windows-Installer-Build](https://github.com/Maxl13116/Korsar-Ergebnislisten/actions/workflows/windows-installer.yml). Nach erfolgreichem Build findest du unter [Releases](https://github.com/Maxl13116/Korsar-Ergebnislisten/releases) die **Korsar-Ergebnislisten-Setup-3.2.0.exe**. Ein grünes Häkchen im Workflow ist die Bestätigung, dass der Installer gebaut und der Selbsttest bestanden wurde.
+- Regattaergebnisse von der Website, aus PDFs oder aus Bildern in DIN-A5-Excel-Dateien umwandeln. Bei unsicherer OCR-Erkennung zeigt das Programm die Stellen zur Kontrolle an.
+- Die [Korsar-Jahresrangliste](https://segler-rangliste.de/korsar/de/#/year) als Excel-Datei exportieren: **Pos. / Segel-Nr. / Name / Vorschoter / Punkte**, mit 10-Punkt-Schrift und klickbarem Link zur vollständigen Rangliste.
+- In der Jahresrangliste eine rote Linie direkt oberhalb der ersten Zeile mit **„Gew.“ ≤ 8** einfügen. Die Spalte „Gew.“ selbst wird nicht exportiert.
+- Saison und Ausgabeordner in der App einstellen. Der Browser für den Abruf kann unsichtbar im Hintergrund laufen. Die Oberfläche unterstützt Hell- und Dunkelmodus; in einem kleinen Fenster lässt sich der Einstellungsbereich scrollen.
 
-## Funktionen
+## Updates
 
-- Automatischer Regatta-Ergebnislisten-Export als DIN-A5-Excel
-- Jahresrangliste mit **Pos. / Segel-Nr. / Name / Mitsegler / Punkte**
-- Im letzten Abschnitt der Jahresrangliste: **Gesamte Rangliste auf der Website: https://segler-rangliste.de/korsar/de/#/year**
-- PDF-/Bild-Import und Protokollierung
-- Update-Prüfung bei zukünftigen veröffentlichten Releases
+In der App auf **Updates prüfen** klicken. Wird eine neue Version gefunden, kannst du Download und Installation bestätigen. Die App prüft die SHA-256-Prüfsumme des Downloads. Alternativ steht das Setup auf der [Release-Seite](https://github.com/Maxl13116/Korsar-Ergebnislisten/releases/latest) bereit.
 
-> **Wichtig:** Das Repository ist derzeit **privat**. Die in der Anwendung vorgesehene anonyme Update-Prüfung auf GitHub Releases kann private Releases ohne Authentifizierung nicht abrufen. Für automatische Updates anderer Segler muss die Release-Verteilung später öffentlich zugänglich sein. Bis dahin kann die Anwendung nach erfolgreichem Build lokal verwendet werden.
+## Entwicklung
 
-## Für Entwickler
-
-Das Projektpaket enthält die Quellen, die Testfälle, das Python-Buildskript und den Inno-Setup-Installer. Der Workflow erstellt eine Windows-EXE in einer echten Windows-Umgebung; ein Linux-Lokaltest ersetzt das nicht.
+Der [Windows-Workflow](https://github.com/Maxl13116/Korsar-Ergebnislisten/actions/workflows/windows-installer.yml) baut aus dem eingecheckten Projektpaket und den aktuellen Ergänzungen die Qt/PySide6-Anwendung samt Inno-Setup-Installer. Er führt die automatisierten Tests aus und prüft auf Windows, ob sich das Setup installieren lässt und die installierte Anwendung ihren Selbsttest besteht. Zu den Release-Dateien gehört auch eine SHA-256-Prüfsumme.
