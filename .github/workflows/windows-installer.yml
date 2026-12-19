@@ -7,6 +7,8 @@ on:
       - 'patches/**'
       - 'tests/**'
       - 'app_qt.py'
+      - 'grid_image_parser.py'
+      - 'dropzone.py'
       - '.github/workflows/windows-installer.yml'
   workflow_dispatch:
 permissions:
@@ -44,6 +46,7 @@ jobs:
           Copy-Item (Join-Path $env:RUNNER_TEMP 'korsar_qt_326.py') 'app_qt.py' -Force
           python patches/v326_version.py
           python patches/v327_version.py
+          python patches/v328_imports.py
       - name: Abhaengigkeiten installieren
         shell: pwsh
         run: |
@@ -87,16 +90,16 @@ jobs:
           $iscc = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
           if (-not (Test-Path $iscc)) { $iscc = 'C:\Program Files\Inno Setup 6\ISCC.exe' }
           if (-not (Test-Path $iscc)) { throw 'Inno Setup fehlt' }
-          & $iscc '/DAppVersion=3.2.7' 'packaging/korsar.iss'
+          & $iscc '/DAppVersion=3.2.8' 'packaging/korsar.iss'
           if ($LASTEXITCODE -ne 0) { throw 'Installer fehlgeschlagen' }
-          $exe = 'release/Korsar-Ergebnislisten-Setup-3.2.7.exe'
+          $exe = 'release/Korsar-Ergebnislisten-Setup-3.2.8.exe'
           if (-not (Test-Path $exe)) { throw 'Installer-EXE fehlt' }
           $hash=(Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant()
           Set-Content -Path "$exe.sha256" -Value "$hash  $(Split-Path $exe -Leaf)" -Encoding ascii
       - name: Installationsdatei auf Windows testen
         shell: pwsh
         run: |
-          $installer = 'release/Korsar-Ergebnislisten-Setup-3.2.7.exe'
+          $installer = 'release/Korsar-Ergebnislisten-Setup-3.2.8.exe'
           $folder = Join-Path $env:RUNNER_TEMP 'KorsarSmokeInstall'
           $setup = Start-Process -FilePath $installer -Wait -PassThru -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=$folder")
           if ($setup.ExitCode -ne 0) { throw "Installer exit: $($setup.ExitCode)" }
@@ -107,19 +110,21 @@ jobs:
       - name: Installer bereitstellen
         uses: actions/upload-artifact@v4
         with:
-          name: Korsar-Ergebnislisten-Setup-3.2.7
+          name: Korsar-Ergebnislisten-Setup-3.2.8
           path: |
-            release/Korsar-Ergebnislisten-Setup-3.2.7.exe
-            release/Korsar-Ergebnislisten-Setup-3.2.7.exe.sha256
+            release/Korsar-Ergebnislisten-Setup-3.2.8.exe
+            release/Korsar-Ergebnislisten-Setup-3.2.8.exe.sha256
           if-no-files-found: error
       - name: Version als Release publizieren
         if: success()
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.2.7
-          name: Korsar Ergebnislisten 3.2.7
+          tag_name: v3.2.8
+          name: Korsar Ergebnislisten 3.2.8
           body: |
-            **Korsar Ergebnislisten 3.2.7**
+            **Korsar Ergebnislisten 3.2.8**
+            - Drag & Drop für mehrere PDFs und Bilder (auch gemischt) inklusive WebP; OCR-Bearbeitungsfenster bleibt verpflichtend.
+            - Unterstützt Screenshots im Nr/Segel Nummer/Mannschaft/Verein/T./N./R1-Layout mit mehrzeiligen Mannschaften.
             - Einstellungen im Fenster-Modus separat scrollbar: keine überlappenden Labels, Felder oder Schalter bei kleiner Fensterhöhe.
             - Regressionsprüfungen für kleine und große Fenster in hellem und dunklem Design.
             - Saison mit gut sichtbaren +/- Tasten statt kaum erkennbarer Spinbox-Pfeile.
@@ -139,5 +144,5 @@ jobs:
             - CI prüft die Qt-Oberfläche, die Windows-EXE und die installierte Anwendung.
           make_latest: true
           files: |
-            release/Korsar-Ergebnislisten-Setup-3.2.7.exe
-            release/Korsar-Ergebnislisten-Setup-3.2.7.exe.sha256
+            release/Korsar-Ergebnislisten-Setup-3.2.8.exe
+            release/Korsar-Ergebnislisten-Setup-3.2.8.exe.sha256
