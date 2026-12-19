@@ -78,8 +78,8 @@ def patch():
         '        work.addStretch(1)\n'
         '        columns.addWidget(left,5)',path)
     s=replace_one(s,
-        "        paths,_=QFileDialog.getOpenFileNames(self,'Screenshots / Bilder auswählen','','Bilder (*.png *.jpg *.jpeg *.tif *.tiff *.bmp)')",
-        "        paths,_=QFileDialog.getOpenFileNames(self,'Screenshots / Bilder auswählen','','Bilder (*.png *.jpg *.jpeg *.webp *.tif *.tiff *.bmp)')",path)
+        "Bilder (*.png *.jpg *.jpeg *.tif *.tiff *.bmp)",
+        "Bilder (*.png *.jpg *.jpeg *.webp *.tif *.tiff *.bmp)",path)
     s=replace_one(s,
         '    def set_busy(self, busy:bool):',
         '    def receive_files(self,files):\n'
